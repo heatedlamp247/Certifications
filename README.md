@@ -2,15 +2,11 @@
 
 <img src="assets/header.svg" width="100%" alt="My Certifications">
 
-# 📜 My Certifications
-
-**All of my badges in one place, each with a link to verify it on Credly.**
+<img src="assets/divider.svg" width="100%" alt="">
 
 [![View my Credly profile](https://img.shields.io/badge/Credly-View_My_Profile-FF6B00?style=for-the-badge&logo=credly&logoColor=white&logoSize=auto)](https://www.credly.com/users/jared-nacionales.c98c2061)
 
 </div>
-
-<img src="assets/divider.svg" width="100%" alt="">
 
 ## 🏅 Earned
 
@@ -27,6 +23,6 @@
 
 [![Back to my GitHub profile](https://img.shields.io/badge/Back_to_my_GitHub_profile-6A5ACD?style=for-the-badge&logo=github&logoColor=white)](https://github.com/heatedlamp247)
 
-<img src="assets/footer.svg" width="100%" alt="Thanks for stopping by!">
+<img src="assets/footer.svg" width="100%" alt="">
 
 </div>
