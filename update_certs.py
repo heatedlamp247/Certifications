@@ -1,14 +1,16 @@
-"""Copies the public badges on my Credly profile into certs.json and README.md.
+"""Copies the public badges on my Credly profile into certs.json, README.md and certs.svg.
 
 GitHub runs this once a day (.github/workflows/update-certs.yml).
 To run it by hand:   py update_certs.py
 
-certs.json is also what the portfolio website reads.
+certs.json is also what the portfolio website reads. certs.svg is one picture of
+every badge, shown in the README of the heatedlamp247 repo.
 To reword a description, edit that cert's "summary" in certs.json; it's kept on
 later runs. The table in README.md is rebuilt from it, so don't edit the table.
 
 If anything looks wrong with Credly's answer, this stops without changing a file.
 """
+import base64
 import html
 import json
 import re
@@ -21,6 +23,7 @@ PROFILE = "https://www.credly.com/users/jared-nacionales.c98c2061"
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "certs.json"
 README = ROOT / "README.md"
+PICTURE = ROOT / "certs.svg"
 START, END = "<!-- CERTS:START -->", "<!-- CERTS:END -->"
 MONTHS = ("January February March April May June July August September "
           "October November December").split()
@@ -79,8 +82,29 @@ def table(certs):
     return "\n".join(rows)
 
 
+def picture(certs, size=110, gap=16, per_row=6):
+    """One image of every badge. They're stored inside it, since GitHub blocks outside images in an SVG."""
+    images = []
+    for i, cert in enumerate(certs):
+        small = cert["image"].replace(".com/images/", ".com/size/220x220/images/")
+        request = urllib.request.Request(small, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            kind = response.headers.get_content_type()
+            data = base64.b64encode(response.read()).decode()
+        if not kind.startswith("image/"):
+            sys.exit(f"Couldn't get the picture for {cert['name']}, so nothing was changed.")
+        x, y = (i % per_row) * (size + gap), (i // per_row) * (size + gap)
+        images.append(f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="data:{kind};base64,{data}"/>')
+    width = min(len(certs), per_row) * (size + gap) - gap
+    height = -(-len(certs) // per_row) * (size + gap) - gap
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}">\n' + "\n".join(images) + "\n</svg>\n"
+    )
+
+
 def main():
-    old = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else []
+    old =json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else []
     summaries = {cert["id"]: cert.get("summary") for cert in old}
 
     certs = [
@@ -98,9 +122,11 @@ def main():
     block = f"{START}\n{table(certs)}\n{END}"
     readme = re.sub(f"{re.escape(START)}.*?{re.escape(END)}", lambda _: block, readme, flags=re.S)
 
+    svg = picture(certs)
     data = json.dumps(certs, indent=2, ensure_ascii=False) + "\n"
     DATA.write_text(data, encoding="utf-8", newline="\n")
     README.write_text(readme, encoding="utf-8", newline="\n")
+    PICTURE.write_text(svg, encoding="utf-8", newline="\n")
     print(f"{len(certs)} certifications: " + ", ".join(cert["name"] for cert in certs))
 
 

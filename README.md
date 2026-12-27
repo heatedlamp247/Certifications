@@ -4,7 +4,7 @@
 
 **All of my badges in one place, each with a link to verify it on Credly.**
 
-[![View my Credly profile](https://img.shields.io/badge/Credly-View_My_Profile-FF6B00?style=for-the-badge)](https://www.credly.com/users/jared-nacionales.c98c2061)
+[![View my Credly profile](https://img.shields.io/badge/Credly-View_My_Profile-FF6B00?style=for-the-badge&logo=credly&logoColor=white&logoSize=auto)](https://www.credly.com/users/jared-nacionales.c98c2061)
 
 </div>
 

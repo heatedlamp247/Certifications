@@ -22,7 +22,7 @@ jobs:
 
       - name: Save changes
         run: |
-          git add certs.json README.md
+          git add certs.json README.md certs.svg
           if git diff --cached --quiet; then
             echo "No new certifications."
             exit 0
