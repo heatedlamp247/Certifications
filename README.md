@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="My Certifications">
+<img src="assets/title.svg" width="100%" alt="My Certifications">
 
 <img src="assets/divider.svg" width="100%" alt="">
 
