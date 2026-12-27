@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "certs.json"
 README = ROOT / "README.md"
 PICTURE = ROOT / "certs.svg"
+FONT = ROOT / "assets" / "sora.woff2"  # Sora, the same font as the website
+VERIFY = "https://img.shields.io/badge/Verify-FF6B00?style=for-the-badge&logo=credly&logoColor=white&logoSize=auto"
 START, END = "<!-- CERTS:START -->", "<!-- CERTS:END -->"
 MONTHS = ("January February March April May June July August September "
           "October November December").split()
@@ -77,30 +79,79 @@ def table(certs):
         rows.append(
             f'| <img src="{cell(cert["image"])}" width="100" alt="{cell(cert["name"])} badge"> '
             f"| {name} | {cell(cert['issuer'])} | {MONTHS[issued.month - 1]} {issued.year} "
-            f"| [Verify on Credly]({cert['url']}) |"
+            f"| [![Verify on Credly]({VERIFY})]({cert['url']}) |"
         )
     return "\n".join(rows)
 
 
-def picture(certs, size=110, gap=16, per_row=6):
-    """One image of every badge. They're stored inside it, since GitHub blocks outside images in an SVG."""
-    images = []
+def picture(certs, size=140, gap=36, per_row=5):
+    """An animated window showing every badge, styled like the website.
+
+    The badges and font are stored inside it, since GitHub blocks outside files in an SVG.
+    """
+    rows = -(-len(certs) // per_row)
+    width, height = 1000, 150 + rows * (size + gap)
+    badges, dots = [], []
     for i, cert in enumerate(certs):
-        small = cert["image"].replace(".com/images/", ".com/size/220x220/images/")
+        small = cert["image"].replace(".com/images/", ".com/size/340x340/images/")
         request = urllib.request.Request(small, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(request, timeout=30) as response:
             kind = response.headers.get_content_type()
             data = base64.b64encode(response.read()).decode()
         if not kind.startswith("image/"):
             sys.exit(f"Couldn't get the picture for {cert['name']}, so nothing was changed.")
-        x, y = (i % per_row) * (size + gap), (i // per_row) * (size + gap)
-        images.append(f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="data:{kind};base64,{data}"/>')
-    width = min(len(certs), per_row) * (size + gap) - gap
-    height = -(-len(certs) // per_row) * (size + gap) - gap
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}">\n' + "\n".join(images) + "\n</svg>\n"
-    )
+        row, col = divmod(i, per_row)
+        in_row = min(per_row, len(certs) - row * per_row)
+        x = (width - in_row * (size + gap) + gap) // 2 + col * (size + gap)
+        y = 100 + row * (size + gap)
+        badges.append(
+            f'<g class="badge" style="animation-delay:{-i * 0.7:.1f}s">'
+            f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="data:{kind};base64,{data}"/></g>'
+        )
+    for i in range(30):  # floating particles
+        x, radius = (i * 197 + 31) % width, 2 + i * 7 % 5
+        color = "#E8102F" if i % 3 == 0 else "#fff"
+        dots.append(
+            f'<circle class="dot" style="animation-duration:{8 + i * 5 % 9}s;animation-delay:-{i * 37 % 17}s" '
+            f'cx="{x}" cy="{height + 10}" r="{radius}" fill="{color}"/>'
+        )
+    font = base64.b64encode(FONT.read_bytes()).decode()
+    w, h = width - 120, height - 70
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+<style>
+@font-face {{ font-family: Sora; font-weight: 600; src: url(data:font/woff2;base64,{font}) format("woff2"); }}
+text {{ font: 600 15px Sora, system-ui, sans-serif; fill: #fff; }}
+.badge {{ animation: float 4s ease-in-out infinite; }}
+@keyframes float {{ 0%, 100% {{ transform: translateY(5px); }} 50% {{ transform: translateY(-7px); }} }}
+.dot {{ animation: rise linear infinite; }}
+@keyframes rise {{ 0% {{ transform: none; opacity: 0; }} 15%, 75% {{ opacity: .85; }} 100% {{ transform: translateY(-{height}px); opacity: 0; }} }}
+.shine {{ animation: shine 6s ease-in-out infinite; }}
+@keyframes shine {{ 0%, 35% {{ transform: translateX(-300px); }} 75%, 100% {{ transform: translateX({width + 300}px); }} }}
+@media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .shine {{ display: none; }} }}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3FE0"/><stop offset="1" stop-color="#3A1FA8"/></linearGradient>
+<linearGradient id="light"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="card"><rect width="{width}" height="{height}" rx="16"/></clipPath>
+<clipPath id="win"><rect x="60" y="32" width="{w}" height="{h}" rx="10"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="{width}" height="{height}" fill="url(#bg)"/>
+{"".join(dots)}
+<rect x="66" y="38" width="{w}" height="{h}" rx="10" opacity=".35"/>
+<g clip-path="url(#win)">
+<rect x="60" y="32" width="{w}" height="{h}" fill="#fff" fill-opacity=".72"/>
+<rect x="60" y="32" width="{w}" height="36" fill="#6A5ACD"/>
+<path d="M60 68H{60 + w}" stroke="#000" stroke-width="2"/>
+{"".join(badges)}
+<g class="shine"><rect y="70" width="160" height="{h}" fill="url(#light)" transform="skewX(-18)"/></g>
+</g>
+<rect x="60" y="32" width="{w}" height="{h}" rx="10" fill="none" stroke="#000" stroke-width="2"/>
+<text x="76" y="55">Certifications</text>
+<text x="{44 + w}" y="55" text-anchor="end">{len(certs)} earned</text>
+</g>
+</svg>
+'''
 
 
 def main():
