@@ -1,0 +1,33 @@
+name: Update certifications
+
+on:
+  schedule:
+    - cron: "17 13 * * *" # once a day, 13:17 UTC
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write # lets it commit the updated files
+
+concurrency: update-certs
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check Credly
+        run: python3 update_certs.py
+
+      - name: Save changes
+        run: |
+          git add certs.json README.md
+          if git diff --cached --quiet; then
+            echo "No new certifications."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update certifications from Credly"
+          git push

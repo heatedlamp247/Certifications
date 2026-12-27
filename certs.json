@@ -1,0 +1,22 @@
+[
+  {
+    "id": "07ebe5e2-a500-4daf-9354-39fa34a39552",
+    "name": "Operating Systems Basics",
+    "issuer": "Cisco",
+    "issued": "2026-09-04",
+    "expires": null,
+    "summary": "Operating system fundamentals, basic OS security, and mobile device network and email setup",
+    "image": "https://images.credly.com/images/dcdf1a3c-2594-4f4c-a33a-050b4bca58b5/image.png",
+    "url": "https://www.credly.com/badges/07ebe5e2-a500-4daf-9354-39fa34a39552"
+  },
+  {
+    "id": "3c6264af-3604-442f-80be-ff2f3315c91e",
+    "name": "Computer Hardware Basics",
+    "issuer": "Cisco",
+    "issued": "2026-09-03",
+    "expires": null,
+    "summary": "How computers and mobile devices work, plus building, repairing, upgrading and basic troubleshooting",
+    "image": "https://images.credly.com/images/19e742ef-13be-4d26-87ed-ac8f5fd0643c/image.png",
+    "url": "https://www.credly.com/badges/3c6264af-3604-442f-80be-ff2f3315c91e"
+  }
+]
