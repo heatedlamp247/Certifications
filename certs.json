@@ -1,5 +1,15 @@
 [
   {
+    "id": "8857a789-29fe-41c8-b915-14f4f40463b1",
+    "name": "CompTIA Security+ ce Certification",
+    "issuer": "CompTIA",
+    "issued": "2026-12-27",
+    "expires": "2029-12-27",
+    "summary": "Access Control, CompTIA, Cryptography, Cyber Forensics, Data Security",
+    "image": "https://images.credly.com/images/80d8a06a-c384-42bf-ad36-db81bce5adce/blob",
+    "url": "https://www.credly.com/badges/8857a789-29fe-41c8-b915-14f4f40463b1"
+  },
+  {
     "id": "07ebe5e2-a500-4daf-9354-39fa34a39552",
     "name": "Operating Systems Basics",
     "issuer": "Cisco",
