@@ -7,6 +7,7 @@ certs.json is also what the portfolio website reads. certs.svg is one picture of
 every badge, shown in the README of the heatedlamp247 repo.
 To reword a description, edit that cert's "summary" in certs.json; it's kept on
 later runs. The table in README.md is rebuilt from it, so don't edit the table.
+To rename a cert, add its Credly ID and the new name to NAMES below.
 
 If anything looks wrong with Credly's answer, this stops without changing a file.
 """
@@ -26,6 +27,9 @@ README = ROOT / "README.md"
 PICTURE = ROOT / "certs.svg"
 FONT = ROOT / "assets" / "sora.woff2"  # Sora, the same font as the website
 VERIFY = "https://img.shields.io/badge/Verify-FF6B00?style=for-the-badge&logo=credly&logoColor=white&logoSize=auto"
+NAMES = {  # my own names, used instead of Credly's
+    "8857a789-29fe-41c8-b915-14f4f40463b1": "CompTIA Security+ (SY0-701)",
+}
 START, END = "<!-- CERTS:START -->", "<!-- CERTS:END -->"
 MONTHS = ("January February March April May June July August September "
           "October November December").split()
@@ -51,7 +55,7 @@ def to_cert(badge, summaries):
     skills = [skill["name"] for skill in template.get("skills") or []]
     return {
         "id": badge["id"],
-        "name": template["name"],
+        "name": NAMES.get(badge["id"]) or template["name"],
         "issuer": badge["issuer"]["entities"][0]["entity"]["name"],
         "issued": date.fromisoformat(badge["issued_at_date"]).isoformat(),
         "expires": badge.get("expires_at_date"),
